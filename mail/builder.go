@@ -84,12 +84,17 @@ func (b *EmailBuilder) Subject(subject string) *EmailBuilder {
 	return b
 }
 
-func (b *EmailBuilder) SetParam(key string, value any) *EmailBuilder {
-	b.params[key] = value
-	return b
+func (m *EmailBuilder) Param(key string, value any) *EmailBuilder {
+	m.params[key] = value
+	return m
 }
 
-func (e *EmailBuilder) AddMessages(msgs []*MessageBuilder) *EmailBuilder {
+func (m *EmailBuilder) Params(params map[string]any) *EmailBuilder {
+	maps.Copy(m.params, params)
+	return m
+}
+
+func (e *EmailBuilder) AddMessages(msgs ...*MessageBuilder) *EmailBuilder {
 	for _, m := range msgs {
 		e.messages = append(e.messages, *m)
 	}
@@ -140,4 +145,3 @@ func (b *EmailBuilder) Build() (*BrevoEmailRequest, error) {
 
 	return req, nil
 }
-

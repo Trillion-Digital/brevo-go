@@ -21,7 +21,7 @@ func TestSingleEmailBuild(t *testing.T) {
 		To("receiver@example.com", "Receiver").
 		TemplateID(101).
 		Subject("Hello").
-		SetParam("key", "value")
+		Param("key", "value")
 
 	req, err := email.Build()
 	if err != nil {
@@ -73,7 +73,7 @@ func TestEmailBuilderValidation(t *testing.T) {
 			builder: mail.NewEmail().
 				Sender("sender@x.com", "Sender").
 				TemplateID(1).
-				AddMessages([]*mail.MessageBuilder{mail.NewMessage()}),
+				AddMessages(mail.NewMessage()),
 			shouldErr: true,
 		},
 		{
@@ -82,7 +82,7 @@ func TestEmailBuilderValidation(t *testing.T) {
 				Sender("sender@x.com", "Sender").
 				TemplateID(1).
 				To("a@b.com", "Receiver").
-				AddMessages([]*mail.MessageBuilder{mail.NewMessage().To("x@y.com", "X")}),
+				AddMessages(mail.NewMessage().To("x@y.com", "X")),
 			shouldErr: true,
 		},
 		{
@@ -90,9 +90,9 @@ func TestEmailBuilderValidation(t *testing.T) {
 			builder: mail.NewEmail().
 				Sender("sender@x.com", "Sender").
 				TemplateID(123).
-				AddMessages([]*mail.MessageBuilder{
+				AddMessages(
 					mail.NewMessage().To("a@b.com", "A").Params(map[string]any{}),
-				}),
+				),
 			shouldErr: false,
 		},
 		{
@@ -133,7 +133,7 @@ func TestBatchEmailBuild(t *testing.T) {
 		Sender("no-reply@x.com", "System").
 		TemplateID(999).
 		Subject("Default Subject").
-		AddMessages([]*mail.MessageBuilder{msg1, msg2})
+		AddMessages(msg1, msg2)
 
 	req, err := email.Build()
 	if err != nil {
@@ -157,7 +157,7 @@ func TestMultipleRecipientsInMessage(t *testing.T) {
 	email := mail.NewEmail().
 		Sender("sender@x.com", "Sender").
 		TemplateID(77).
-		AddMessages([]*mail.MessageBuilder{msg})
+		AddMessages(msg)
 
 	req, err := email.Build()
 	if err != nil {
@@ -179,8 +179,8 @@ func TestGlobalAndMessageParamsIndependence(t *testing.T) {
 	email := mail.NewEmail().
 		Sender("a@b.com", "A").
 		TemplateID(1).
-		SetParam("global", "yes").
-		AddMessages([]*mail.MessageBuilder{msg})
+		Param("global", "yes").
+		AddMessages(msg)
 
 	req, err := email.Build()
 	if err != nil {
